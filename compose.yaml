@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: cloudintel
+      POSTGRES_USER: cloudintel
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-cloudintel}
+    volumes:
+      - db:/var/lib/postgresql
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudintel"]
+      interval: 3s
+      retries: 20
+
+  backend:
+    build: backend
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/cloudintel?reWriteBatchedInserts=true
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:-cloudintel}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-claude-opus-5-6}
+      AI_DAILY_REQUEST_LIMIT: ${AI_DAILY_REQUEST_LIMIT:-50}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      AWS_PRINCIPAL_ARN: ${AWS_PRINCIPAL_ARN:-}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      - backend
+
+volumes:
+  db:

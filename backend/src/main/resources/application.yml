@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: cloud-intelligence
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/cloudintel?reWriteBatchedInserts=true}
+    username: ${DATABASE_USER:cloudintel}
+    password: ${DATABASE_PASSWORD:cloudintel}
+  threads:
+    virtual:
+      enabled: true
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  servlet:
+    session:
+      timeout: 12h
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SECURE:false}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+app:
+  registration-enabled: ${REGISTRATION_ENABLED:true}
+  sync-cron: "0 0 6 * * *"
+  aws:
+    # The AWS identity this server runs as. Customers' roles trust this ARN.
+    principal-arn: ${AWS_PRINCIPAL_ARN:}
+  ai:
+    api-key: ${ANTHROPIC_API_KEY:}
+    base-url: ${ANTHROPIC_BASE_URL:https://api.anthropic.com}
+    model: ${AI_MODEL:claude-opus-5-6}
+    daily-request-limit: ${AI_DAILY_REQUEST_LIMIT:50}
